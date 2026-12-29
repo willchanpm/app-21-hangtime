@@ -58,14 +58,5 @@ const mockGyms = [
 ];
 
 export async function GET() {
-  console.log('API: Sending gyms:', mockGyms);
-  // Simulate network delay
-  await new Promise(resolve => setTimeout(resolve, 1000));
-  
-  // Simulate occasional errors (10% chance)
-  if (Math.random() < 0.1) {
-    return NextResponse.error();
-  }
-
   return NextResponse.json(mockGyms);
 } 
