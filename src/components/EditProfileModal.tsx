@@ -19,12 +19,14 @@ export default function EditProfileModal({
   onSave,
   gyms = [],
 }: EditProfileModalProps) {
+  const [search, setSearch] = useState("");
   const [displayName, setDisplayName] = useState(profile.displayName);
   const [selectedAvatar, setSelectedAvatar] = useState(profile.avatar);
   const [selectedGymId, setSelectedGymId] = useState(profile.homeGymId);
 
   useEffect(() => {
     if (isOpen) {
+      setSearch("");
       setDisplayName(profile.displayName);
       setSelectedAvatar(profile.avatar);
       setSelectedGymId(profile.homeGymId);
@@ -44,10 +46,11 @@ export default function EditProfileModal({
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-xl shadow-lg w-full max-w-md mx-4">
+      <div className="bg-white rounded-xl shadow-lg w-full max-w-md mx-4 max-h-[88dvh] overflow-y-auto">
         <div className="flex items-center justify-between p-4 border-b">
           <h2 className="text-xl font-semibold">Edit Profile</h2>
           <button
+            aria-label="Close"
             onClick={onClose}
             className="text-gray-400 hover:text-gray-500"
           >
@@ -100,19 +103,55 @@ export default function EditProfileModal({
             >
               Home Gym
             </label>
-            <select
+            <p className="text-sm break-words">
+              {gyms.find((g) => g.id === selectedGymId)?.name || "No home gym"}
+            </p>
+            {selectedGymId && (
+              <button
+                type="button"
+                className="text-indigo-700 min-h-11"
+                onClick={() => setSelectedGymId(null)}
+              >
+                Remove home gym
+              </button>
+            )}
+            <input
               id="homeGym"
-              value={selectedGymId || ""}
-              onChange={(e) => setSelectedGymId(e.target.value || null)}
-              className="w-full min-h-11 text-base pl-3 py-2 border rounded-lg focus:ring-2 focus:ring-accent focus:border-accent"
-            >
-              <option value="">Select a home gym</option>
-              {gyms.map((gym) => (
-                <option key={gym.id} value={gym.id}>
-                  {gym.name}
-                </option>
-              ))}
-            </select>
+              type="search"
+              autoComplete="off"
+              className="block w-full rounded-lg border p-3"
+              placeholder="Search gym or city"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+            {search.trim() && (
+              <div className="max-h-44 overflow-y-auto rounded-lg border divide-y">
+                {gyms
+                  .filter((g) =>
+                    (g.name + " " + g.location)
+                      .toLowerCase()
+                      .includes(search.trim().toLowerCase()),
+                  )
+                  .slice(0, 25)
+                  .map((g) => (
+                    <button
+                      type="button"
+                      className="block w-full break-words p-3 text-left hover:bg-indigo-50"
+                      key={g.id}
+                      onClick={() => {
+                        setSelectedGymId(g.id);
+                        setSearch("");
+                      }}
+                    >
+                      {g.name}
+                      <small className="block">{g.location}</small>
+                    </button>
+                  ))}
+                <p className="p-2 text-sm text-gray-600">
+                  Can’t see your gym? Try a more specific name.
+                </p>
+              </div>
+            )}
           </div>
         </div>
 

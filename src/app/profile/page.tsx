@@ -19,50 +19,11 @@ interface HomeGymData {
   location: string;
 }
 
-// Mock data for recent visits
-const MOCK_VISITS: GymVisit[] = [
-  {
-    gymId: "boulder-district",
-    gymName: "Boulder District",
-    lastVisited: new Date("2024-03-15").toISOString(),
-    visitCount: 42,
-    climbCount: 156,
-  },
-  {
-    gymId: "sbp-poplar",
-    gymName: "Seattle Bouldering Project - Poplar",
-    lastVisited: new Date("2024-03-12").toISOString(),
-    visitCount: 28,
-    climbCount: 98,
-  },
-  {
-    gymId: "vertical-world-seattle",
-    gymName: "Vertical World - Seattle",
-    lastVisited: new Date("2024-03-08").toISOString(),
-    visitCount: 15,
-    climbCount: 45,
-  },
-  {
-    gymId: "momentum-sodo",
-    gymName: "Momentum - SODO",
-    lastVisited: new Date("2024-03-05").toISOString(),
-    visitCount: 8,
-    climbCount: 24,
-  },
-  {
-    gymId: "sbp-fremont",
-    gymName: "Seattle Bouldering Project - Fremont",
-    lastVisited: new Date("2024-03-01").toISOString(),
-    visitCount: 12,
-    climbCount: 36,
-  },
-];
-
 export default function ProfilePage() {
   const [activeTab, setActiveTab] = useState<TabType>("overview");
-  const [totalVisits, setTotalVisits] = useState(105);
-  const [totalClimbs, setTotalClimbs] = useState(359);
-  const [recentVisits, setRecentVisits] = useState<GymVisit[]>(MOCK_VISITS);
+  const [totalVisits, setTotalVisits] = useState(0);
+  const [totalClimbs, setTotalClimbs] = useState(0);
+  const [recentVisits, setRecentVisits] = useState<GymVisit[]>([]);
   const [userProfile, setUserProfile] = useState<UserProfile>({
     displayName: "Climber",
     avatar: "🧗",
@@ -81,11 +42,11 @@ export default function ProfilePage() {
       ...getUserProfile(),
       homeGymId: localStorage.getItem("homeGymId"),
     });
-    fetch("/api/gyms")
+    fetch("/gyms.json")
       .then((r) => r.json())
       .then((data) =>
         setOptions(
-          data.map((g: { id: number; name: string; location: string }) => ({
+          data.map((g: { id: string; name: string; location: string }) => ({
             ...g,
             id: String(g.id),
           })),
@@ -296,6 +257,7 @@ export default function ProfilePage() {
         <div className="p-6">
           {/* Edit Button */}
           <button
+            aria-label="Edit profile"
             onClick={() => setIsEditModalOpen(true)}
             className="float-right bg-gray-50 text-gray-600 rounded-md px-2.5 py-1.5 text-sm hover:bg-accent/10 transition-colors"
           >

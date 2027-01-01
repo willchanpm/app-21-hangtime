@@ -1,105 +1,67 @@
 "use client";
-
-import { useState, useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import LoadingSpinner from "@/components/LoadingSpinner";
 import { chooseGym } from "@/utils/userProfile";
+import { type Gym, facilities, km, searchable, normalize } from "@/utils/gyms";
 import GymCard from "@/components/GymCard";
-
-interface Facility {
-  id: string;
-  label: string;
-  icon: string;
-}
-
-const facilities: Facility[] = [
-  { id: "moonboard", label: "Moonboard", icon: "🌙" },
-  { id: "cafe", label: "Cafe", icon: "☕" },
-  { id: "weights", label: "Weights", icon: "🏋️" },
-  { id: "sauna", label: "Sauna", icon: "🧖" },
-  { id: "yoga", label: "Yoga Studio", icon: "🧘" },
-  { id: "showers", label: "Showers", icon: "🚿" },
-  { id: "lockers", label: "Lockers", icon: "🔒" },
-  { id: "training", label: "Training Area", icon: "💪" },
-];
-
-interface Gym {
-  id: number;
-  name: string;
-  location: string;
-  distance: number;
-  rating: number;
-  hours: {
-    open: string;
-    close: string;
-  };
-  imageUrl: string;
-  facilities: string[];
-}
-
+import GymSources from "@/components/GymSources";
+const brisbane = { lat: -27.4698, lon: 153.0251 };
 export default function Directory() {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedFacilities, setSelectedFacilities] = useState<Set<string>>(
-    new Set(),
-  );
-  const [home, setHome] = useState("");
   const [gyms, setGyms] = useState<Gym[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
+  const [error, setError] = useState(false);
+  const [query, setQuery] = useState("");
+  const [selected, setSelected] = useState<string[]>([]);
+  const [home, setHome] = useState("");
+  const [limit, setLimit] = useState(20);
+  const [origin, setOrigin] = useState(brisbane);
+  const [notice, setNotice] = useState("");
+  const [finding, setFinding] = useState(false);
   useEffect(() => {
-    async function fetchGyms() {
-      try {
-        const response = await fetch("/api/gyms");
-        if (!response.ok) {
-          throw new Error("Failed to fetch gyms");
-        }
-        const data = await response.json();
-        setGyms(data);
-        setError(null);
-      } catch (err) {
-        setError(
-          `Failed to load gyms: ${
-            err instanceof Error ? err.message : "Unknown error"
-          }`,
-        );
-      } finally {
-        setIsLoading(false);
-      }
-    }
-
     setHome(localStorage.getItem("homeGymId") || "");
-    fetchGyms();
+    setQuery(new URLSearchParams(location.search).get("q") || "");
+    fetch("/gyms.json")
+      .then((r) => r.json())
+      .then(setGyms)
+      .catch(() => setError(true));
   }, []);
-
-  const toggleFacility = (facilityId: string) => {
-    setSelectedFacilities((prev) => {
-      const newSet = new Set(prev);
-      if (newSet.has(facilityId)) {
-        newSet.delete(facilityId);
-      } else {
-        newSet.add(facilityId);
-      }
-      return newSet;
-    });
-  };
-
-  const filteredGyms = gyms.filter((gym) => {
-    const searchLower = searchQuery.toLowerCase();
-    const matchesSearch =
-      gym.name.toLowerCase().includes(searchLower) ||
-      gym.location.toLowerCase().includes(searchLower);
-
-    const matchesFacilities =
-      selectedFacilities.size === 0 ||
-      Array.from(selectedFacilities).every((facility) =>
-        gym.facilities.includes(facility),
-      );
-
-    return matchesSearch && matchesFacilities;
-  });
-
-  const homeGym = gyms.find((g) => String(g.id) === home);
+  function locate() {
+    if (origin !== brisbane) {
+      setOrigin(brisbane);
+      setLimit(20);
+      return;
+    }
+    const failed = () => {
+      setNotice("Location unavailable. Search by city or suburb instead.");
+      setFinding(false);
+    };
+    if (!navigator.geolocation) return failed();
+    setFinding(true);
+    setNotice("");
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        setOrigin({ lat: coords.latitude, lon: coords.longitude });
+        setFinding(false);
+        setLimit(20);
+      },
+      failed,
+      { timeout: 10000, maximumAge: 60000 },
+    );
+  }
+  const index = useMemo(
+    () =>
+      gyms
+        .map((g) => ({ gym: g, text: searchable(g), distance: km(origin, g) }))
+        .sort((a, b) => a.distance - b.distance),
+    [gyms, origin],
+  );
+  const words = normalize(query).split(" ");
+  const results = index.filter(
+    ({ gym, text }) =>
+      words.every((w) => text.includes(w)) &&
+      selected.every((f) => gym.facilities.includes(f)),
+  );
+  const homeGym = gyms.find((g) => g.id === home);
+  const ref = origin === brisbane ? "Brisbane CBD" : "your location";
   return (
     <div className="venues">
       <header>
@@ -108,74 +70,115 @@ export default function Directory() {
       </header>
       <section className="city">
         <div>
-          <small>SEATTLE, WA　 /　 DEMO GUIDE</small>
+          <small>WORLDWIDE　 /　 CLIMBING GUIDE</small>
           <h1>Find your wall.</h1>
         </div>
         {homeGym && (
-          <Link href={"/gym/" + encodeURIComponent(homeGym.name)}>
-            ★ Home gym · {homeGym.name} →
-          </Link>
+          <Link href={"/gym/" + homeGym.id}>★ Home gym · {homeGym.name} →</Link>
         )}
       </section>
-      <input
-        value={searchQuery}
-        onChange={(e) => setSearchQuery(e.target.value)}
-        type="search"
-        placeholder="Search gyms or neighbourhoods"
-        aria-label="Search gyms or neighbourhoods"
-      />
-      <div className="amenities">
-        {facilities.map((f) => (
-          <button
-            key={f.id}
-            aria-pressed={selectedFacilities.has(f.id)}
-            onClick={() => toggleFacility(f.id)}
-          >
-            {selectedFacilities.has(f.id) ? "✓ " : ""}
-            {f.label}
-          </button>
-        ))}
+      <div className="finder">
+        <input
+          type="search"
+          aria-label="Search gyms, suburbs, cities or countries"
+          placeholder="Gym, suburb, city or country"
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            const url = new URL(location.href);
+            if (e.target.value) url.searchParams.set("q", e.target.value);
+            else url.searchParams.delete("q");
+            history.replaceState(null, "", url);
+            setLimit(20);
+          }}
+        />
+        <button disabled={finding} onClick={locate}>
+          {finding
+            ? "Locating…"
+            : origin === brisbane
+              ? "◎ Use my location"
+              : "Reset location"}
+        </button>
       </div>
+      {notice && <p role="status">{notice}</p>}
+      <div className="amenities">
+        {Object.entries(facilities)
+          .filter(([id]) => gyms.some((g) => g.facilities.includes(id)))
+          .map(([id, label]) => (
+            <button
+              key={id}
+              aria-pressed={selected.includes(id)}
+              onClick={() => {
+                setLimit(20);
+                setSelected(
+                  selected.includes(id)
+                    ? selected.filter((v) => v !== id)
+                    : [...selected, id],
+                );
+              }}
+            >
+              {selected.includes(id) ? "✓ " : ""}
+              {label}
+            </button>
+          ))}
+      </div>
+      {selected.length > 0 && (
+        <p className="text-sm">
+          Only gyms with all selected features listed are shown.
+        </p>
+      )}
       <section className="counts">
         <h2 aria-live="polite">
-          {filteredGyms.length} {filteredGyms.length === 1 ? "gym" : "gyms"}
+          {gyms.length
+            ? results.length.toLocaleString("en-AU") +
+              " " +
+              (results.length === 1 ? "gym" : "gyms")
+            : "Gyms"}
         </h2>
-        {(searchQuery || selectedFacilities.size > 0) && (
+        {(query || selected.length > 0) && (
           <button
             onClick={() => {
-              setSearchQuery("");
-              setSelectedFacilities(new Set());
+              setQuery("");
+              history.replaceState(null, "", location.pathname);
+              setSelected([]);
+              setLimit(20);
             }}
           >
             Clear filters ×
           </button>
         )}
-        <span>Nearest first</span>
+        <span>Straight line from {ref}</span>
       </section>
-      {isLoading ? (
-        <LoadingSpinner />
-      ) : error ? (
+      {error ? (
         <button onClick={() => location.reload()}>
           Couldn’t load gyms. Retry
         </button>
-      ) : !filteredGyms.length ? (
-        <p>No gyms match all these filters.</p>
+      ) : !gyms.length ? (
+        <p role="status">Loading gyms…</p>
+      ) : !results.length ? (
+        <p className="py-6">
+          No matches. Try another place or remove a filter.
+        </p>
       ) : (
-        filteredGyms
-          .sort((a, b) => a.distance - b.distance)
-          .map((gym) => (
-            <GymCard
-              key={gym.id}
-              gym={gym}
-              facilities={facilities}
-              isHomeGym={String(gym.id) === home}
-              onHome={() => {
-                chooseGym(gym);
-                setHome(String(gym.id));
-              }}
-            />
-          ))
+        results.slice(0, limit).map(({ gym, distance }) => (
+          <GymCard
+            key={gym.id}
+            gym={gym}
+            distance={distance}
+            isHomeGym={home === gym.id}
+            onHome={() => {
+              chooseGym(gym);
+              setHome(gym.id);
+            }}
+          />
+        ))
       )}
+      {results.length > limit && (
+        <button className="more" onClick={() => setLimit(limit + 20)}>
+          Show more gyms ↓
+        </button>
+      )}
+      <GymSources />
     </div>
   );
 }

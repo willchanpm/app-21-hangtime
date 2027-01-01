@@ -4,21 +4,9 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import LoadingSpinner from "../../components/LoadingSpinner";
-import { getGymLogo } from "@/utils/gymImages";
-
-interface Gym {
-  id: number;
-  name: string;
-  location: string;
-  distance: number;
-  rating: number;
-  hours: {
-    open: string;
-    close: string;
-  };
-  imageUrl: string;
-}
-
+import type { Gym } from "@/utils/gyms";
+import Wall from "@/components/Wall";
+import GymSources from "@/components/GymSources";
 export default function Home() {
   const router = useRouter();
   const [gyms, setGyms] = useState<Gym[]>([]);
@@ -28,12 +16,16 @@ export default function Home() {
   useEffect(() => {
     async function fetchGyms() {
       try {
-        const response = await fetch("/api/gyms");
+        const response = await fetch("/gyms.json");
         if (!response.ok) {
           throw new Error("Failed to fetch gyms");
         }
         const data = await response.json();
-        setGyms(data);
+        setGyms(
+          data
+            .filter((g: Gym) => g.checked && g.location.includes("Brisbane"))
+            .slice(0, 3),
+        );
         setError(null);
       } catch (err) {
         setError(
@@ -50,7 +42,7 @@ export default function Home() {
   }, []);
 
   const handleGymClick = (gym: Gym) => {
-    router.push(`/gym/${encodeURIComponent(gym.name)}`);
+    router.push(`/gym/${gym.id}`);
   };
 
   return (
@@ -65,66 +57,22 @@ export default function Home() {
         </div>
       ) : (
         <div className="space-y-4">
-          {gyms.map((gym) => {
-            const logoPath = getGymLogo(gym.name);
-            return (
-              <div
-                key={gym.id}
-                onClick={() => handleGymClick(gym)}
-                className="bg-white rounded-xl shadow-md overflow-hidden transform transition-all duration-300 hover:scale-[1.02] hover:shadow-lg cursor-pointer"
-              >
-                <div className="flex p-4 gap-4 items-center">
-                  <div className="flex-shrink-0 w-16 h-16 flex items-center justify-center bg-white rounded-lg">
-                    {logoPath ? (
-                      <Image
-                        src={logoPath}
-                        alt={`${gym.name} Logo`}
-                        width={64}
-                        height={64}
-                        className="object-contain p-1"
-                      />
-                    ) : (
-                      <div className="w-16 h-16 bg-primary/10 rounded-lg flex items-center justify-center text-2xl">
-                        🧗
-                      </div>
-                    )}
-                  </div>
-                  <div className="flex-grow min-w-0 space-y-3">
-                    <div className="flex justify-between items-start">
-                      <h3 className="font-semibold text-lg text-primary">
-                        {gym.name}
-                      </h3>
-                      <button
-                        className="text-accent hover:text-accent/90 text-sm font-medium"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleGymClick(gym);
-                        }}
-                      >
-                        View Profile →
-                      </button>
-                    </div>
-                    <p className="flex items-center text-text-muted text-sm">
-                      <span className="text-accent mr-1">📍</span>
-                      {gym.location} • {gym.distance} miles away
-                    </p>
-                    <div className="flex items-center text-sm">
-                      <span className="flex items-center text-accent">
-                        ⭐{" "}
-                        <span className="ml-1 text-text-muted">
-                          {gym.rating}
-                        </span>
-                      </span>
-                      <span className="mx-2 text-text-muted">•</span>
-                      <span className="text-primary">
-                        Open {gym.hours.open} - {gym.hours.close}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+          {gyms.map((gym) => (
+            <button
+              className="w-full bg-white rounded-xl flex items-center p-4 gap-4 text-left"
+              key={gym.id}
+              onClick={() => handleGymClick(gym)}
+            >
+              <span className="w-20 shrink-0">
+                <Wall id={gym.id} />
+              </span>
+              <span className="font-bold">
+                {gym.name} ↗
+                <small className="font-normal block">{gym.location}</small>
+              </span>
+            </button>
+          ))}
+          <GymSources />
         </div>
       )}
 

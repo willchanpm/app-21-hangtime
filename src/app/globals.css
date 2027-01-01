@@ -93,19 +93,19 @@ body:has(.venues) {
 }
 .venues article {
   display: grid;
-  grid-template-columns: 25% 1fr auto;
+  grid-template-columns: 22% minmax(0, 1fr) auto;
   align-items: start;
   gap: 22px;
   border-bottom: 1px solid #bcb7d4;
   padding: 24px 0;
 }
-.venues article img {
+.venues article .wall {
   border-radius: 10px;
   width: 100%;
   aspect-ratio: 1.48;
   object-fit: cover;
 }
-.venues article h3 button {
+.venues article h3 a {
   font-weight: 800;
   font-size: clamp(22px, 3vw, 32px);
   line-height: 1.1;
@@ -157,7 +157,7 @@ body:has(.venues) {
   .venues aside b {
     font-size: 20px;
   }
-  .venues article img {
+  .venues article .wall {
     aspect-ratio: 1;
     object-fit: contain;
   }
@@ -181,4 +181,89 @@ body:has(.venues) {
   background-position: right 12px center;
   padding-right: 38px;
   cursor: pointer;
+}
+.venues article,
+.venues .city,
+.sources {
+  overflow-wrap: anywhere;
+}
+.venues article h3 a {
+  color: inherit;
+  display: inline;
+  min-height: 0;
+}
+.venues article h3 {
+  margin: 6px 0;
+}
+.venues article h3 a:hover {
+  text-decoration: underline;
+}
+.venues article .wall {
+  height: auto;
+  display: block;
+}
+.venues aside {
+  justify-items: end;
+}
+.venues aside button:disabled {
+  cursor: default;
+}
+.venues .finder {
+  display: flex;
+  gap: 10px;
+}
+.venues .finder input {
+  min-width: 0;
+  font-size: 16px;
+}
+.venues .finder button,
+.venues .more {
+  border-radius: 8px;
+  white-space: nowrap;
+  background: #4932cc;
+  color: white;
+  font-size: 15px;
+  font-weight: 650;
+  padding: 0 18px;
+  justify-content: center;
+}
+.venues .more {
+  margin: 24px auto;
+  display: flex;
+}
+.sources {
+  padding: 24px 0;
+  font-size: 14px;
+  color: #534b77;
+}
+.sources a {
+  color: #4733be;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.venues .counts {
+  padding: 8px 0;
+}
+@media (max-width: 600px) {
+  .venues .finder {
+    display: grid;
+    gap: 8px;
+  }
+  .venues .finder input {
+    font-size: 16px;
+    padding: 12px;
+  }
+  .venues .finder input::placeholder {
+    font-size: 14px;
+  }
+  .venues .counts span {
+    font-size: 13px;
+  }
+  .venues article .wall {
+    aspect-ratio: 1;
+  }
+  .venues .city a {
+    display: block;
+    min-height: 0;
+  }
 }
