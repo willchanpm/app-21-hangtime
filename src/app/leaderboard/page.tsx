@@ -200,7 +200,7 @@ export default function LeaderboardPage() {
   return (
     <div className="min-h-screen bg-gray-50 pb-20">
       <div className="max-w-2xl mx-auto px-4 py-8">
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex flex-wrap gap-3 items-center justify-between mb-6">
           <h1 className="text-2xl font-bold flex items-center gap-2">
             <TrophyIcon className="w-6 h-6 text-yellow-500" />
             Leaderboard
@@ -211,7 +211,7 @@ export default function LeaderboardPage() {
               aria-label="Country filter"
               value={selectedCountry}
               onChange={(e) => setSelectedCountry(e.target.value)}
-              className="bg-white border border-gray-200 rounded-lg px-3 py-2 min-h-11 text-base"
+              className="country-picker bg-white border border-gray-200 rounded-lg pl-3 py-2 min-h-11 text-base"
             >
               {countries.map((country) => (
                 <option key={country} value={country}>

@@ -104,12 +104,12 @@ export default function EditProfileModal({
               id="homeGym"
               value={selectedGymId || ""}
               onChange={(e) => setSelectedGymId(e.target.value || null)}
-              className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-accent focus:border-accent"
+              className="w-full min-h-11 text-base pl-3 py-2 border rounded-lg focus:ring-2 focus:ring-accent focus:border-accent"
             >
               <option value="">Select a home gym</option>
               {gyms.map((gym) => (
                 <option key={gym.id} value={gym.id}>
-                  {gym.name} - {gym.location}
+                  {gym.name}
                 </option>
               ))}
             </select>
