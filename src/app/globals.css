@@ -5,3 +5,170 @@
 body {
   min-height: 100vh;
 }
+.venues {
+  max-width: 1050px;
+  margin: auto;
+  padding: 0 5% 120px;
+  color: #19183c;
+}
+body:has(.venues) {
+  background: #f6f5ff;
+}
+.venues :is(header, .city, .counts, .amenities) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.venues header {
+  padding: 14px 0;
+  border-bottom: 2px solid;
+}
+.venues header b {
+  font-weight: 950;
+  letter-spacing: -0.06em;
+  font-size: 24px;
+  font-style: italic;
+  color: #4c35dc;
+}
+.venues :is(a, button, summary) {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+.venues :is(a, summary) {
+  font-size: 14px;
+  color: #4830c5;
+  font-weight: 650;
+}
+.venues .city {
+  margin: 30px 0 20px;
+}
+.venues small {
+  font: 600 13px monospace;
+  letter-spacing: 0.045em;
+  color: #534b77;
+}
+.venues h1 {
+  font-weight: 900;
+  letter-spacing: -0.075em;
+  font-size: clamp(42px, 7vw, 84px);
+  line-height: 1.05;
+}
+.venues input {
+  width: 100%;
+  padding: 15px;
+  background: white;
+  border: 1px solid #a79fca;
+  border-radius: 8px;
+}
+.venues .amenities {
+  justify-content: flex-start;
+  margin: 12px 0;
+}
+.venues .amenities button,
+.venues aside button,
+.venues details button {
+  padding: 6px 14px;
+  border-radius: 30px;
+  border: 1px solid #bcb7d4;
+  font-size: 14px;
+  font-weight: 600;
+}
+.venues .amenities button[aria-pressed="true"],
+.venues aside button:disabled {
+  background: #4932cc;
+  color: white;
+}
+.venues .counts {
+  border-bottom: 2px solid;
+  min-height: 54px;
+  font-size: 14px;
+}
+.counts h2 {
+  font-weight: 800;
+  font-size: 20px;
+}
+.venues article {
+  display: grid;
+  grid-template-columns: 25% 1fr auto;
+  align-items: start;
+  gap: 22px;
+  border-bottom: 1px solid #bcb7d4;
+  padding: 24px 0;
+}
+.venues article img {
+  border-radius: 10px;
+  width: 100%;
+  aspect-ratio: 1.48;
+  object-fit: cover;
+}
+.venues article h3 button {
+  font-weight: 800;
+  font-size: clamp(22px, 3vw, 32px);
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+  text-align: left;
+  margin: 5px 0;
+}
+.venues article p {
+  font-size: 15px;
+  margin-bottom: 4px;
+}
+.venues details button {
+  margin: 5px 6px 0 0;
+}
+.venues summary:before {
+  content: "+ ";
+  margin-right: 6px;
+}
+.venues details[open] summary:before {
+  content: "− ";
+}
+.venues aside {
+  text-align: right;
+  display: grid;
+  gap: 12px;
+}
+.venues aside b {
+  font-size: 26px;
+  letter-spacing: -0.05em;
+}
+.venues button:hover:not(:disabled) {
+  color: #4733be;
+  background: #e4e1ff;
+}
+@media (max-width: 720px) {
+  .venues header b {
+    font-size: 20px;
+  }
+  .venues article {
+    grid-template-columns: 27% minmax(0, 1fr);
+    gap: 10px;
+  }
+  .venues aside {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    grid-column: 1/-1;
+  }
+  .venues aside b {
+    font-size: 20px;
+  }
+  .venues article img {
+    aspect-ratio: 1;
+    object-fit: contain;
+  }
+  .venues .amenities {
+    gap: 5px;
+  }
+  .venues .amenities button {
+    font-size: 13px;
+    padding: 4px 9px;
+  }
+  .venues .city {
+    margin: 20px 0;
+  }
+}

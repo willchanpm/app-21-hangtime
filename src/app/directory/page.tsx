@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import SearchInput from "@/components/SearchInput";
+import Link from "next/link";
 import LoadingSpinner from "@/components/LoadingSpinner";
-import FilterChip from "@/components/FilterChip";
+import { chooseGym } from "@/utils/userProfile";
 import GymCard from "@/components/GymCard";
 
 interface Facility {
@@ -40,8 +40,9 @@ interface Gym {
 export default function Directory() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedFacilities, setSelectedFacilities] = useState<Set<string>>(
-    new Set()
+    new Set(),
   );
+  const [home, setHome] = useState("");
   const [gyms, setGyms] = useState<Gym[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -60,13 +61,14 @@ export default function Directory() {
         setError(
           `Failed to load gyms: ${
             err instanceof Error ? err.message : "Unknown error"
-          }`
+          }`,
         );
       } finally {
         setIsLoading(false);
       }
     }
 
+    setHome(localStorage.getItem("homeGymId") || "");
     fetchGyms();
   }, []);
 
@@ -91,66 +93,89 @@ export default function Directory() {
     const matchesFacilities =
       selectedFacilities.size === 0 ||
       Array.from(selectedFacilities).every((facility) =>
-        gym.facilities.includes(facility)
+        gym.facilities.includes(facility),
       );
 
     return matchesSearch && matchesFacilities;
   });
 
+  const homeGym = gyms.find((g) => String(g.id) === home);
   return (
-    <div className="min-h-full bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="space-y-6">
-          {/* Search */}
-          <div className="max-w-3xl mx-auto">
-            <SearchInput
-              value={searchQuery}
-              onChange={setSearchQuery}
-              placeholder="Search gyms by name or location..."
-            />
-          </div>
-
-          {/* Filters */}
-          <div className="flex flex-wrap items-center gap-2 max-w-3xl mx-auto">
-            {facilities.map((facility) => (
-              <FilterChip
-                key={facility.id}
-                label={facility.label}
-                icon={facility.icon}
-                isSelected={selectedFacilities.has(facility.id)}
-                onClick={() => toggleFacility(facility.id)}
-              />
-            ))}
-          </div>
-
-          {/* Results */}
-          <div className="mt-8">
-            {isLoading ? (
-              <div className="flex justify-center">
-                <LoadingSpinner />
-              </div>
-            ) : error ? (
-              <div className="max-w-3xl mx-auto">
-                <div className="bg-red-50 text-red-500 p-4 rounded-xl text-center">
-                  {error}
-                </div>
-              </div>
-            ) : filteredGyms.length === 0 ? (
-              <div className="text-center py-8">
-                <p className="text-text-muted">
-                  No gyms found. Try adjusting your filters?
-                </p>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {filteredGyms.map((gym) => (
-                  <GymCard key={gym.id} gym={gym} facilities={facilities} />
-                ))}
-              </div>
-            )}
-          </div>
+    <div className="venues">
+      <header>
+        <b>◢ HANGTIME</b>
+        <Link href="/perks">Member perks ↗</Link>
+      </header>
+      <section className="city">
+        <div>
+          <small>SEATTLE, WA　 /　 DEMO GUIDE</small>
+          <h1>Find your wall.</h1>
         </div>
+        {homeGym && (
+          <Link href={"/gym/" + encodeURIComponent(homeGym.name)}>
+            ★ Home gym · {homeGym.name} →
+          </Link>
+        )}
+      </section>
+      <input
+        value={searchQuery}
+        onChange={(e) => setSearchQuery(e.target.value)}
+        type="search"
+        placeholder="Search gyms or neighbourhoods"
+        aria-label="Search gyms or neighbourhoods"
+      />
+      <div className="amenities">
+        {facilities.map((f) => (
+          <button
+            key={f.id}
+            aria-pressed={selectedFacilities.has(f.id)}
+            onClick={() => toggleFacility(f.id)}
+          >
+            {selectedFacilities.has(f.id) ? "✓ " : ""}
+            {f.label}
+          </button>
+        ))}
       </div>
+      <section className="counts">
+        <h2 aria-live="polite">
+          {filteredGyms.length} {filteredGyms.length === 1 ? "gym" : "gyms"}
+        </h2>
+        {(searchQuery || selectedFacilities.size > 0) && (
+          <button
+            onClick={() => {
+              setSearchQuery("");
+              setSelectedFacilities(new Set());
+            }}
+          >
+            Clear filters ×
+          </button>
+        )}
+        <span>Nearest first</span>
+      </section>
+      {isLoading ? (
+        <LoadingSpinner />
+      ) : error ? (
+        <button onClick={() => location.reload()}>
+          Couldn’t load gyms. Retry
+        </button>
+      ) : !filteredGyms.length ? (
+        <p>No gyms match all these filters.</p>
+      ) : (
+        filteredGyms
+          .sort((a, b) => a.distance - b.distance)
+          .map((gym) => (
+            <GymCard
+              key={gym.id}
+              gym={gym}
+              facilities={facilities}
+              isHomeGym={String(gym.id) === home}
+              onHome={() => {
+                chooseGym(gym);
+                setHome(String(gym.id));
+              }}
+            />
+          ))
+      )}
     </div>
   );
 }

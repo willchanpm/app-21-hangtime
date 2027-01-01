@@ -39,4 +39,14 @@ export const getHomeGymData = () => {
   const stored = localStorage.getItem("homeGymData");
   if (!stored) return null;
   return JSON.parse(stored);
-}; 
+};
+export function chooseGym(gym:{id:number|string;name:string;location:string}|null){
+if(gym){
+localStorage.setItem('homeGymId',String(gym.id))
+localStorage.setItem('homeGymData',JSON.stringify({name:gym.name,location:gym.location}))
+}else{
+localStorage.removeItem('homeGymId')
+localStorage.removeItem('homeGymData')
+}
+updateUserProfile({homeGymId:gym?String(gym.id):null})
+}

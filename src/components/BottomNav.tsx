@@ -19,16 +19,16 @@ import {
 
 const navItems = [
   {
-    name: "Home",
-    href: "/",
-    icon: HomeIcon,
-    activeIcon: HomeIconSolid,
-  },
-  {
     name: "Gyms",
-    href: "/directory",
+    href: "/",
     icon: MapPinIcon,
     activeIcon: MapPinIconSolid,
+  },
+  {
+    name: "Updates",
+    href: "/updates",
+    icon: HomeIcon,
+    activeIcon: HomeIconSolid,
   },
   {
     name: "Leaderboard",
@@ -55,7 +55,7 @@ export default function BottomNav() {
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-50">
-      <div className="max-w-2xl mx-auto px-4">
+      <div className="max-w-2xl mx-auto px-1">
         <div className="flex justify-between">
           {navItems.map((item) => {
             const isActive = pathname === item.href;
@@ -65,12 +65,14 @@ export default function BottomNav() {
               <Link
                 key={item.name}
                 href={item.href}
-                className={`flex flex-col items-center py-2 px-3 text-sm ${
-                  isActive ? "text-accent" : "text-gray-500 hover:text-gray-700"
+                className={`flex flex-col items-center py-2 px-0 text-sm min-w-0 flex-1 ${
+                  isActive
+                    ? "text-indigo-800"
+                    : "text-gray-500 hover:text-gray-700"
                 }`}
               >
                 <Icon className="h-6 w-6" />
-                <span className="mt-1 text-xs">{item.name}</span>
+                <span className="mt-1 text-[10px] sm:text-xs">{item.name}</span>
               </Link>
             );
           })}

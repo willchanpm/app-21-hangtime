@@ -208,9 +208,10 @@ export default function LeaderboardPage() {
           <div className="flex items-center gap-2">
             <GlobeAltIcon className="w-5 h-5 text-gray-500" />
             <select
+              aria-label="Country filter"
               value={selectedCountry}
               onChange={(e) => setSelectedCountry(e.target.value)}
-              className="bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-sm"
+              className="bg-white border border-gray-200 rounded-lg px-3 py-2 min-h-11 text-base"
             >
               {countries.map((country) => (
                 <option key={country} value={country}>
@@ -273,14 +274,14 @@ export default function LeaderboardPage() {
                 </div>
 
                 {getCurrentUserRank(
-                  getSortedUsers(category.id, selectedCountry)
+                  getSortedUsers(category.id, selectedCountry),
                 ) > 10 && (
                   <div className="mt-6 p-4 rounded-lg bg-gray-100 text-center">
                     <p className="text-gray-600">Your Rank</p>
                     <p className="text-xl font-bold">
                       #
                       {getCurrentUserRank(
-                        getSortedUsers(category.id, selectedCountry)
+                        getSortedUsers(category.id, selectedCountry),
                       )}
                     </p>
                   </div>

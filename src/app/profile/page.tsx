@@ -1,5 +1,6 @@
 "use client";
 
+import { chooseGym } from "@/utils/userProfile";
 import { useEffect, useState } from "react";
 import { TrophyIcon, PencilIcon } from "@heroicons/react/24/solid";
 import { getGymStats, type GymVisit } from "@/utils/gymStats";
@@ -66,14 +67,31 @@ export default function ProfilePage() {
     displayName: "Climber",
     avatar: "🧗",
     joinDate: new Date().toISOString(),
-    homeGymId: null
+    homeGymId: null,
   });
+  const [options, setOptions] = useState<
+    { id: string; name: string; location: string }[]
+  >([]);
   const [homeGymData, setHomeGymData] = useState<HomeGymData | null>(null);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
   useEffect(() => {
     // Load user profile and home gym data after component mounts
-    setUserProfile(getUserProfile());
+    setUserProfile({
+      ...getUserProfile(),
+      homeGymId: localStorage.getItem("homeGymId"),
+    });
+    fetch("/api/gyms")
+      .then((r) => r.json())
+      .then((data) =>
+        setOptions(
+          data.map((g: { id: number; name: string; location: string }) => ({
+            ...g,
+            id: String(g.id),
+          })),
+        ),
+      )
+      .catch(() => setOptions([]));
     setHomeGymData(getHomeGymData());
 
     // Load gym stats
@@ -88,7 +106,7 @@ export default function ProfilePage() {
         .sort(
           (a: GymVisit, b: GymVisit) =>
             new Date(b.lastVisited).getTime() -
-            new Date(a.lastVisited).getTime()
+            new Date(a.lastVisited).getTime(),
         )
         .slice(0, 5);
 
@@ -97,6 +115,10 @@ export default function ProfilePage() {
   }, []);
 
   const handleProfileUpdate = (updates: Partial<UserProfile>) => {
+    if (options.length) {
+      chooseGym(options.find((g) => g.id === updates.homeGymId) ?? null);
+      setHomeGymData(getHomeGymData());
+    }
     const updated = updateUserProfile(updates);
     setUserProfile(updated);
   };
@@ -264,10 +286,10 @@ export default function ProfilePage() {
             tier.name === "Elite"
               ? "from-purple-500 to-purple-300"
               : tier.name === "Advanced"
-              ? "from-blue-500 to-blue-300"
-              : tier.name === "Intermediate"
-              ? "from-green-500 to-green-300"
-              : "from-gray-500 to-gray-300"
+                ? "from-blue-500 to-blue-300"
+                : tier.name === "Intermediate"
+                  ? "from-green-500 to-green-300"
+                  : "from-gray-500 to-gray-300"
           }`}
         />
 
@@ -302,10 +324,10 @@ export default function ProfilePage() {
                       tier.name === "Elite"
                         ? "bg-purple-50 text-purple-700"
                         : tier.name === "Advanced"
-                        ? "bg-blue-50 text-blue-700"
-                        : tier.name === "Intermediate"
-                        ? "bg-green-50 text-green-700"
-                        : "bg-gray-50 text-gray-700"
+                          ? "bg-blue-50 text-blue-700"
+                          : tier.name === "Intermediate"
+                            ? "bg-green-50 text-green-700"
+                            : "bg-gray-50 text-gray-700"
                     }`}
                   >
                     <TrophyIcon className="h-4 w-4 mr-1 opacity-75" />
@@ -357,11 +379,7 @@ export default function ProfilePage() {
         onClose={() => setIsEditModalOpen(false)}
         profile={userProfile}
         onSave={handleProfileUpdate}
-        gyms={recentVisits.map((v) => ({
-          id: v.gymId,
-          name: v.gymName,
-          location: "Unknown", // You might want to add location to your gym visits data
-        }))}
+        gyms={options}
       />
     </main>
   );

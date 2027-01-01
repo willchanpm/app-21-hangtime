@@ -1,6 +1,7 @@
 // Client component
 "use client";
 
+import { chooseGym } from "@/utils/userProfile";
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { MapPinIcon, ClockIcon } from "@heroicons/react/24/outline";
@@ -70,7 +71,7 @@ export default function GymProfileContent({ gymId }: GymProfileContentProps) {
           console.error("No gym found with name:", decodedGymName);
           console.log(
             "Available gyms:",
-            gyms.map((g: Gym) => g.name)
+            gyms.map((g: Gym) => g.name),
           );
           setError("Gym not found");
         }
@@ -101,14 +102,7 @@ export default function GymProfileContent({ gymId }: GymProfileContentProps) {
 
   const handleSetHomeGym = () => {
     if (!gym) return;
-    localStorage.setItem("homeGymId", gym.id.toString());
-    localStorage.setItem(
-      "homeGymData",
-      JSON.stringify({
-        name: gym.name,
-        location: gym.location,
-      })
-    );
+    chooseGym(gym);
     setIsHomeGym(true);
   };
 
