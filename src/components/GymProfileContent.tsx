@@ -36,8 +36,8 @@ export default function GymProfileContent({ gymId }: { gymId: string }) {
           detail
           isHomeGym={home}
           onHome={() => {
-            chooseGym(gym);
-            setHome(true);
+            chooseGym(home ? null : gym);
+            setHome(!home);
           }}
         />
       ) : (

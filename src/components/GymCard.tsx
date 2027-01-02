@@ -100,7 +100,11 @@ export default function GymCard({
             km
           </b>
         )}
-        <button disabled={isHomeGym} onClick={onHome}>
+        <button
+          aria-pressed={isHomeGym}
+          title={isHomeGym ? "Remove home gym" : "Set home gym"}
+          onClick={onHome}
+        >
           {isHomeGym ? "★ Home gym" : "Set home gym"}
         </button>
       </aside>

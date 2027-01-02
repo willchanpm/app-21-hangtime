@@ -207,8 +207,9 @@ body:has(.venues) {
 .venues aside {
   justify-items: end;
 }
-.venues aside button:disabled {
-  cursor: default;
+.venues aside button[aria-pressed="true"] {
+  background: #4830c5;
+  color: white;
 }
 .venues .finder {
   display: flex;

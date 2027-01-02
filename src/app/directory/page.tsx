@@ -163,8 +163,9 @@ export default function Directory() {
             distance={distance}
             isHomeGym={home === gym.id}
             onHome={() => {
-              chooseGym(gym);
-              setHome(gym.id);
+              const next = home === gym.id ? null : gym;
+              chooseGym(next);
+              setHome(next?.id ?? "");
             }}
           />
         ))
