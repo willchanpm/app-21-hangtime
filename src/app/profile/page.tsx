@@ -1,4 +1,5 @@
 "use client";
+import MemberHeader from "@/components/MemberHeader";
 
 import { chooseGym } from "@/utils/userProfile";
 import { useEffect, useState } from "react";
@@ -236,24 +237,12 @@ export default function ProfilePage() {
   );
 
   return (
-    <main className="container mx-auto px-4 py-8">
+    <div className="members">
+      <MemberHeader />
       <h1 className="text-3xl font-bold mb-6">Profile</h1>
 
       {/* Profile Summary Card */}
       <div className="bg-white rounded-xl shadow-md border border-gray-200 overflow-hidden mb-8">
-        {/* Gradient Bar */}
-        <div
-          className={`h-2 bg-gradient-to-r ${
-            tier.name === "Elite"
-              ? "from-purple-500 to-purple-300"
-              : tier.name === "Advanced"
-                ? "from-blue-500 to-blue-300"
-                : tier.name === "Intermediate"
-                  ? "from-green-500 to-green-300"
-                  : "from-gray-500 to-gray-300"
-          }`}
-        />
-
         <div className="p-6">
           {/* Edit Button */}
           <button
@@ -265,7 +254,7 @@ export default function ProfilePage() {
           </button>
 
           {/* Main Content */}
-          <div className="flex gap-6">
+          <div className="flex gap-3">
             {/* Left Column - Avatar */}
             <div className="flex-shrink-0">
               <div className="w-16 h-16 rounded-full bg-gray-50 border-2 border-accent/20 flex items-center justify-center text-3xl">
@@ -343,6 +332,6 @@ export default function ProfilePage() {
         onSave={handleProfileUpdate}
         gyms={options}
       />
-    </main>
+    </div>
   );
 }

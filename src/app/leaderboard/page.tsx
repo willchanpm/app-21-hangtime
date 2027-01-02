@@ -1,8 +1,8 @@
 "use client";
 
+import MemberHeader from "@/components/MemberHeader";
 import { useState } from "react";
 import { Tab } from "@headlessui/react";
-import { TrophyIcon, GlobeAltIcon } from "@heroicons/react/24/outline";
 
 interface LeaderboardUser {
   id: string;
@@ -157,7 +157,6 @@ const getBadgeEmoji = (index: number) => {
 };
 
 export default function LeaderboardPage() {
-  const [selectedCategory, setSelectedCategory] = useState(0);
   const [selectedCountry, setSelectedCountry] = useState("All Countries");
 
   const getSortedUsers = (category: string, country: string) => {
@@ -166,8 +165,8 @@ export default function LeaderboardPage() {
       filteredUsers = mockUsers.filter((user) => user.country === country);
     }
 
-    return filteredUsers.sort((a, b) => {
-      switch (categories[selectedCategory].id) {
+    return [...filteredUsers].sort((a, b) => {
+      switch (category) {
         case "climbs":
           return b.totalClimbs - a.totalClimbs;
         case "visits":
@@ -198,31 +197,23 @@ export default function LeaderboardPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-20">
-      <div className="max-w-2xl mx-auto px-4 py-8">
-        <div className="flex flex-wrap gap-3 items-center justify-between mb-6">
-          <h1 className="text-2xl font-bold flex items-center gap-2">
-            <TrophyIcon className="w-6 h-6 text-yellow-500" />
-            Leaderboard
-          </h1>
-          <div className="flex items-center gap-2">
-            <GlobeAltIcon className="w-5 h-5 text-gray-500" />
-            <select
-              aria-label="Country filter"
-              value={selectedCountry}
-              onChange={(e) => setSelectedCountry(e.target.value)}
-              className="country-picker bg-white border border-gray-200 rounded-lg pl-3 py-2 min-h-11 text-base"
+    <div className="members">
+      <MemberHeader />
+      <div>
+        <h1>Leaderboard</h1>
+        <p>Sample rankings</p>
+        <div className="regions" role="group" aria-label="Country filter">
+          {countries.map((c) => (
+            <button
+              key={c}
+              aria-pressed={selectedCountry === c}
+              onClick={() => setSelectedCountry(c)}
             >
-              {countries.map((country) => (
-                <option key={country} value={country}>
-                  {country}
-                </option>
-              ))}
-            </select>
-          </div>
+              {c}
+            </button>
+          ))}
         </div>
-
-        <Tab.Group onChange={setSelectedCategory}>
+        <Tab.Group>
           <Tab.List className="flex space-x-1 rounded-xl bg-white p-1 shadow-sm mb-6">
             {categories.map((category) => (
               <Tab
@@ -237,7 +228,6 @@ export default function LeaderboardPage() {
                 }
               >
                 <span className="flex items-center justify-center gap-2">
-                  <span>{category.icon}</span>
                   {category.name}
                 </span>
               </Tab>
@@ -263,10 +253,12 @@ export default function LeaderboardPage() {
                           <span className="w-6 text-center">
                             {getBadgeEmoji(index) || index + 1}
                           </span>
-                          <span className="w-8 text-2xl">{user.emoji}</span>
+                          <span className="hidden sm:block w-8 text-2xl">
+                            {user.emoji}
+                          </span>
                           <span className="font-medium">{user.name}</span>
                         </div>
-                        <span className="text-gray-700">
+                        <span className="text-gray-700 text-sm whitespace-nowrap">
                           {getStatValue(user, category.id)}
                         </span>
                       </div>
