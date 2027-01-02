@@ -1,5 +1,4 @@
 "use client";
-import MemberHeader from "@/components/MemberHeader";
 
 import { chooseGym } from "@/utils/userProfile";
 import { useEffect, useState } from "react";
@@ -238,7 +237,6 @@ export default function ProfilePage() {
 
   return (
     <div className="members">
-      <MemberHeader />
       <h1 className="text-3xl font-bold mb-6">Profile</h1>
 
       {/* Profile Summary Card */}

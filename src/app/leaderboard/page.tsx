@@ -1,6 +1,5 @@
 "use client";
 
-import MemberHeader from "@/components/MemberHeader";
 import { useState } from "react";
 import { Tab } from "@headlessui/react";
 
@@ -198,7 +197,6 @@ export default function LeaderboardPage() {
 
   return (
     <div className="members">
-      <MemberHeader />
       <div>
         <h1>Leaderboard</h1>
         <p>Sample rankings</p>

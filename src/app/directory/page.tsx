@@ -64,10 +64,6 @@ export default function Directory() {
   const ref = origin === brisbane ? "Brisbane CBD" : "your location";
   return (
     <div className="venues">
-      <header>
-        <b>◢ HANGTIME</b>
-        <Link href="/perks">Member perks ↗</Link>
-      </header>
       <section className="city">
         <div>
           <small>WORLDWIDE　 /　 CLIMBING GUIDE</small>

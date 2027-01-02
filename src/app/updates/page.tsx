@@ -1,6 +1,5 @@
 "use client";
 
-import MemberHeader from "@/components/MemberHeader";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
@@ -48,7 +47,6 @@ export default function Home() {
 
   return (
     <div className="members">
-      <MemberHeader />
       <h1 className="text-xl font-bold text-text-dark">Featured Gyms</h1>
 
       {isLoading ? (

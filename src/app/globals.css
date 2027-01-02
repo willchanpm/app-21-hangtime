@@ -280,27 +280,6 @@ body:has(.members) {
   padding: 0 5% 120px;
   overflow-wrap: anywhere;
 }
-.memberBar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 2px solid;
-  padding: 14px 0;
-  margin-bottom: 24px;
-}
-.memberBar a {
-  color: #4830c5;
-  font-size: 14px;
-  font-weight: 650;
-  line-height: 44px;
-}
-.memberBar a:first-child {
-  font-weight: 950;
-  letter-spacing: -0.06em;
-  font-size: 24px;
-  font-style: italic;
-  color: #4c35dc;
-}
 .members h1 {
   font-size: clamp(32px, 5vw, 46px);
   letter-spacing: -0.055em;
@@ -388,5 +367,70 @@ body:has(.members) {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 0 14px;
+  }
+}
+
+.gymHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  max-width: 1050px;
+  margin: 0 auto 24px;
+  width: 90%;
+  padding: 14px 0;
+  border-bottom: 2px solid #19183c;
+  color: #19183c;
+}
+.gymBrand {
+  font-weight: 950;
+  letter-spacing: -0.06em;
+  font-style: italic;
+  font-size: 24px;
+  color: #4c35dc;
+  white-space: nowrap;
+}
+.gymHeader nav {
+  display: flex;
+  gap: clamp(12px, 2vw, 26px);
+}
+.gymHeader a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.gymHeader nav a {
+  font-weight: 650;
+  font-size: 15px;
+}
+.gymHeader nav a:hover,
+.gymHeader nav a[aria-current] {
+  color: #4934d5;
+  text-decoration: underline 3px;
+  text-underline-offset: 6px;
+}
+@media (max-width: 900px) {
+  .gymHeader {
+    display: block;
+    padding: 6px 0;
+    margin-bottom: 16px;
+  }
+  .gymHeader nav {
+    gap: 4px;
+    justify-content: space-between;
+  }
+}
+@media (max-width: 620px) {
+  .gymHeader nav {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+  }
+  .gymHeader nav a {
+    font-size: 14px;
+    justify-content: center;
+  }
+  .gymHeader nav {
+    border-top: 1px solid #ccc9e7;
   }
 }

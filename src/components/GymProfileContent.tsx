@@ -30,10 +30,6 @@ export default function GymProfileContent({ gymId }: { gymId: string }) {
   }, [gymId]);
   return (
     <div className="venues">
-      <header>
-        <b>◢ HANGTIME</b>
-        <Link href="/">← All gyms</Link>
-      </header>
       {gym ? (
         <GymCard
           gym={gym}

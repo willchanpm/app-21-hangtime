@@ -1,6 +1,5 @@
 "use client";
 
-import MemberHeader from "@/components/MemberHeader";
 import { useState } from "react";
 
 const perks = [
@@ -49,7 +48,6 @@ export default function PerksPage() {
 
   return (
     <div className="members">
-      <MemberHeader />
       <h1>Hangtime+</h1>
       <p>Membership demo · No billing or sign-up</p>
       <div className="regions">

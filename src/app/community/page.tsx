@@ -1,6 +1,5 @@
 "use client";
 
-import MemberHeader from "@/components/MemberHeader";
 import { useState } from "react";
 
 export default function Community() {
@@ -28,7 +27,6 @@ export default function Community() {
   ];
   return (
     <div className="members">
-      <MemberHeader />
       <h1>Community</h1>
       <p>Demo board · Changes last until you leave this page.</p>
       <div className="regions">
